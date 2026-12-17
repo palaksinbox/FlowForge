@@ -4,7 +4,7 @@ A self-hosted, visual workflow automation builder. Draw a graph of steps (trigge
 
 ![A finished run: the canvas shows the path taken, the panel shows each step's output](docs/screenshots/09-run-succeeded-output.png)
 
-**Live demo:** _add your Render URL here after deploying (see [Deployment](#9-deployment))._
+**Live demo:** https://flowforge-qwhf.onrender.com (free plan: the first visit after 15 idle minutes takes about a minute to wake up).
 
 ## Contents
 
@@ -32,6 +32,46 @@ A self-hosted, visual workflow automation builder. Draw a graph of steps (trigge
 - **Long approvals work.** A run can wait days for a decision; the time limit only counts execution time.
 - **Safe outbound calls.** The HTTP node blocks private, loopback and cloud-metadata addresses at connect time and never follows redirects.
 - **Live UI.** The server pushes run changes over Server-Sent Events; if the stream fails, the UI falls back to polling.
+
+### Use cases
+
+Each example uses only the seven built-in nodes. `{{…}}` reads an earlier node's output by its id (shown in the Inspector), and `{{trigger…}}` reads the run's input: the webhook's JSON body, or `{}` for a manual run.
+
+**Fun ones to try first** (🆓 = works right away, 🔑 = needs the LLM settings)
+
+| # | Workflow | Flow | What to type | Why it's fun |
+|---|---|---|---|---|
+| A 🆓 | **🛰️ Where's the space station?** | Manual trigger → HTTP request → HTTP request → Transform | HTTP GET `http://api.open-notify.org/iss-now.json`, then GET `http://api.open-notify.org/astros.json`. Template: `🛰️ The ISS is over {{http1.body.iss_position.latitude}}, {{http1.body.iss_position.longitude}} right now, moving at 28,000 km/h. {{http2.body.number}} humans are in space. Wave! 👋` | Live data from orbit. Run it twice a minute apart and watch it move |
+| B 🆓 | **🍝 Dinner roulette** | Manual trigger → HTTP request → Manual approval → Transform | HTTP GET `https://www.themealdb.com/api/json/v1/1/random.php`. Approval: `Tonight: {{http1.body.meals.0.strMeal}} ({{http1.body.meals.0.strArea}}). Cook it?` Template: `👩‍🍳 {{http1.body.meals.0.strInstructions}} 🎥 {{http1.body.meals.0.strYoutube}}` | You approve the dish or reject it and order pizza. Approve to get the full recipe and a video |
+| C 🆓 | **🐶 Morale dog** | Manual trigger → HTTP request → Condition → (true) Transform · (false) Transform | HTTP GET `https://dog.ceo/api/breeds/image/random`. Condition: `{{http1.body.message}}` `contains` `husky`. True: `🐺 A HUSKY. Expect drama. {{http1.body.message}}` False: `🐶 Your desk buddy for today: {{http1.body.message}}` | A random dog photo link every run, plus a special reaction when you roll a husky |
+| D 🔑 | **🥠 Fortune cookie oracle** | Webhook trigger → LLM call → Transform | Send `{"question":"Should I learn the guitar?"}`. System prompt: `You are a dramatic fortune cookie. Answer in one mysterious sentence, then give a lucky number.` Prompt: `{{trigger.question}}` Template: `🥠 {{llm1.text}}` | Ask it anything from your terminal with one `curl` |
+| E 🔑 | **🔥 Roast my GitHub (kindly)** | Webhook trigger → HTTP request → LLM call → Manual approval → HTTP request | Send `{"user":"your-github-name"}`. HTTP GET `https://api.github.com/users/{{trigger.user}}` with headers `{"User-Agent":"FlowForge"}`. Prompt: `Write a friendly 3-line roast of a developer with {{http1.body.public_repos}} repos, {{http1.body.followers}} followers, bio "{{http1.body.bio}}", on GitHub since {{http1.body.created_at}}. Keep it kind.` Approval: `{{llm1.text}}` then POST it to your team chat hook | You read the roast first and decide whether your team gets to see it |
+| F 🔑 | **⏰ Excuse-o-matic** | Webhook trigger → Condition → (true) LLM call → Manual approval → HTTP request · (false) Transform | Send `{"late_for":"standup","minutes":12}`. Condition: `{{trigger.minutes}}` `gt` `10`. Prompt: `Invent an absurd but almost believable excuse for being {{trigger.minutes}} minutes late to {{trigger.late_for}}. One sentence.` False branch: `Under 10 minutes. Just say sorry 😅` | Small delays get honesty; big ones get creativity, with a human check before it's sent |
+| G 🔑 | **🧙 Choose your own adventure** | Webhook trigger → LLM call → Manual approval → LLM call → Transform | Send `{"hero":"Palak","item":"a rubber duck"}`. First prompt: `Write a short fantasy scene where {{trigger.hero}}, carrying {{trigger.item}}, reaches a glowing door. End by asking: do they open it?` Approval: `{{llm1.text}}` Second prompt: `Continue this story with an epic twist ending where {{trigger.item}} saves the day: {{llm1.text}}` Template: `📖 {{llm2.text}} THE END.` | **Approve** opens the door; **Reject** means the hero runs away and the story stops. The approval node becomes a game choice |
+
+How to use them:
+- **Connect nodes** by dragging from a node's right-hand dot to the next node; a Condition has two: the upper green one is true, the lower grey one is false.
+- **`{{…}}`** reads an earlier node's output by its id (`http1`, `llm1`, `transform1`…). `.0` picks the first item of a list.
+- **Webhook ones:** copy the URL from the workflow's webhook panel and send JSON, for example `curl -X POST -H 'Content-Type: application/json' -d '{"question":"Pizza tonight?"}' <url>`.
+- **Something looks off?** Open **Runs**, click the run, then click a node to see its output exactly as later nodes see it.
+
+**Real-world examples**
+
+| # | Use case | Flow | Key settings |
+|---|---|---|---|
+| 1 | **Support ticket triage**: a form or helpdesk posts each new ticket; urgent ones wait for a human before anyone is alerted | Webhook → LLM call → Condition → (true) Manual approval → HTTP request | LLM prompt: `Reply only URGENT or NORMAL: {{trigger.message}}`. Condition: `{{llm1.text}}` `contains` `URGENT`. HTTP POST to your team chat's incoming-webhook URL |
+| 2 | **Website uptime check**: run it from a scheduler (or by hand) and get alerted when a site is down | Manual/Webhook → HTTP request → Condition → (false) HTTP request | HTTP GET `https://example.com`. Condition: `{{http1.ok}}` `truthy`; the false branch posts `Site down: status {{http1.status}}` to your alert hook |
+| 3 | **Expense or purchase approval**: a request arrives, small amounts pass straight through, large ones need sign-off | Webhook → Condition → (true) Manual approval → Transform → HTTP request | Condition: `{{trigger.amount}}` `gt` `500`. Approval message: `{{trigger.employee}} asks for ₹{{trigger.amount}}: {{trigger.reason}}`. Transform builds the JSON record for your sheet or ERP endpoint |
+| 4 | **Daily news or release digest**: fetch a public feed or API and summarise it in plain words | Manual → HTTP request → LLM call → Transform | HTTP GET `https://api.github.com/repos/nodejs/node/releases?per_page=5`. LLM prompt: `Summarise these releases in 5 bullets: {{http1.body}}` |
+| 5 | **Lead enrichment and routing**: a sign-up form posts a new lead; business emails go to sales, the rest to a newsletter list | Webhook → Condition → (true) HTTP request · (false) HTTP request | Condition: `{{trigger.email}}` `contains` `@gmail.com`. The two branches POST to your CRM and your mailing-list endpoints |
+| 6 | **Content publishing with review**: an LLM drafts a social post from a blog link, a person approves it, then it is published | Webhook → LLM call → Manual approval → HTTP request | LLM prompt: `Write a 280-character post for: {{trigger.title}} {{trigger.url}}`. Approval message: `{{llm1.text}}`. HTTP POST to your publishing API |
+| 7 | **Weather or price alert**: check a public API and only notify when a threshold is crossed | Manual/Webhook → HTTP request → Condition → (true) HTTP request | HTTP GET `https://api.open-meteo.com/v1/forecast?latitude=19.07&longitude=72.88&current=temperature_2m`. Condition: `{{http1.body.current.temperature_2m}}` `gt` `35` |
+
+Notes:
+- **Trigger from outside:** open a workflow's webhook panel for its URL (`/api/hooks/<workflowId>/<token>`) and POST JSON to it, for example `curl -X POST -H 'Content-Type: application/json' -d '{"message":"Server is on fire"}' <url>`.
+- **LLM nodes** need `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` set on the server (see [Configuration](#11-configuration)).
+- **HTTP nodes** can only reach public addresses; private and cloud-metadata IPs are blocked.
+- **Keys in headers or bodies are stored in plain text for now.** Use dummy or low-value keys until encrypted credentials ship.
 
 ## 2. Architecture
 
