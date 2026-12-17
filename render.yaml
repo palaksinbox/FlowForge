@@ -11,7 +11,7 @@ services:
     dockerContext: .
     healthCheckPath: /api/health   # 200 only when MongoDB answers, so a broken deploy never goes live
     autoDeploy: true
-    maxShutdownDelaySeconds: 30  # SIGTERM -> SIGKILL window; SHUTDOWN_GRACE_MS (25 s) fits inside it
+     
     envVars:
       - key: MONGO_URL
         sync: false              # paste your Atlas connection string in the dashboard
