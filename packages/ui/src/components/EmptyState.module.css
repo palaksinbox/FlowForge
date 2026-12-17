@@ -1,0 +1,31 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-8) var(--sp-6);
+  text-align: center;
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--sp-2);
+  border-radius: var(--radius-lg);
+  background: var(--steel-100);
+  color: var(--steel-700);
+}
+
+.title {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+}
+
+.text {
+  max-width: 360px;
+  margin-bottom: var(--sp-3);
+  color: var(--text-muted);
+}

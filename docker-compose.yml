@@ -1,0 +1,54 @@
+# Whole stack:   JWT_SECRET=<long random string> docker compose up --build
+#   web    http://localhost:8080   (nginx: the app + /api proxy)        WEB_PORT to change
+#   api    http://localhost:3001   (direct, for debugging)               API_PORT to change
+#   mongo  localhost:27017                                               MONGO_PORT to change
+# MongoDB only, for local development and integration tests:   docker compose up -d mongo
+
+services:
+  mongo:
+    image: mongo:7
+    ports: ['${MONGO_PORT:-27017}:27017']
+    volumes: ['mongo:/data/db']
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand("ping").ok']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: { context: ., target: api }
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: flowforge
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET to a long random string}
+      MAX_ACTIVE_RUNS: ${MAX_ACTIVE_RUNS:-10}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUST_PROXY: 'true'
+    ports: ['${API_PORT:-3001}:3001']
+    depends_on: { mongo: { condition: service_healthy } }
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., target: worker }
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: flowforge
+      LEASE_MS: ${LEASE_MS:-30000}
+      CONCURRENCY: ${CONCURRENCY:-4}
+      RUN_TIMEOUT_MS: ${RUN_TIMEOUT_MS:-600000}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    depends_on: { mongo: { condition: service_healthy } }
+    restart: unless-stopped
+    deploy:
+      replicas: ${WORKERS:-1}
+
+  web:
+    build: { context: ., target: web }
+    ports: ['${WEB_PORT:-8080}:80']
+    depends_on: [api]
+    restart: unless-stopped
+
+volumes:
+  mongo:

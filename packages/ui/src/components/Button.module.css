@@ -1,0 +1,111 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.8;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.md {
+  height: 36px;
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-base);
+}
+
+.sm {
+  height: 30px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-md);
+}
+
+.iconOnly.md {
+  width: 36px;
+  padding: 0;
+}
+
+.iconOnly.sm {
+  width: 30px;
+  padding: 0;
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.accent {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.accent:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.secondary {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.danger {
+  background: var(--bg-surface);
+  border-color: var(--st-failed);
+  color: var(--st-failed);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--st-failed-bg);
+}
+
+/* For buttons placed on the oxblood top bar. */
+.onChrome {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--chrome-text);
+}
+
+.onChrome:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}

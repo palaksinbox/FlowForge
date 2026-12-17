@@ -1,0 +1,31 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid;
+  border-radius: var(--radius);
+  font-size: var(--fs-md);
+}
+
+.banner > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.text {
+  flex: 1;
+  padding-top: 1px;
+}
+
+.error {
+  background: var(--st-failed-bg);
+  border-color: #efc4c4;
+  color: #8f2424;
+}
+
+.info {
+  background: var(--steel-100);
+  border-color: var(--steel-300);
+  color: var(--steel-900);
+}

@@ -1,0 +1,28 @@
+/* Icon tiles, shared by the node rail, canvas nodes and the inspector. */
+.tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+}
+
+.trigger {
+  background: var(--ox-50);
+  color: var(--ox-800);
+}
+
+.action {
+  background: var(--steel-100);
+  color: var(--steel-900);
+}
+
+.logic {
+  background: var(--n-100);
+  color: var(--n-800);
+}
+
+.human {
+  background: var(--st-waiting-bg);
+  color: var(--st-waiting);
+}

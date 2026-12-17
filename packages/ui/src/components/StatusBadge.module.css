@@ -1,0 +1,49 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.compact {
+  width: 22px;
+  padding: 0;
+  justify-content: center;
+}
+
+.pending,
+.queued {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.running {
+  background: var(--st-running-bg);
+  color: var(--st-running);
+}
+
+.waiting {
+  background: var(--st-waiting-bg);
+  color: var(--st-waiting);
+}
+
+.succeeded {
+  background: var(--st-succeeded-bg);
+  color: var(--st-succeeded);
+}
+
+.failed {
+  background: var(--st-failed-bg);
+  color: var(--st-failed);
+}
+
+.skipped,
+.cancelled {
+  background: var(--st-skipped-bg);
+  color: var(--st-skipped);
+}

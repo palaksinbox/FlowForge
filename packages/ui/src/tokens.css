@@ -1,0 +1,171 @@
+/*
+ * FlowForge design tokens. Every colour, size and radius in the app comes from here.
+ * Brand: oxblood #51121a (chrome, primary actions) and steel #a4b9ce (secondary, canvas grid),
+ * on warm neutrals. Status colours are separate from the brand, so "failed" never looks like "brand".
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+:root {
+  /* brand */
+  --ox-950: #3d0d14;
+  --ox-900: #51121a;
+  --ox-800: #6a1a24;
+  --ox-700: #84283a;
+  --ox-100: #f0dde0;
+  --ox-50: #f8eef0;
+
+  --steel-900: #2e4257;
+  --steel-700: #4f6b88;
+  --steel-500: #a4b9ce;
+  --steel-300: #c7d5e2;
+  --steel-200: #dce5ee;
+  --steel-100: #edf2f7;
+
+  /* warm neutrals */
+  --n-0: #ffffff;
+  --n-50: #f7f5f3;
+  --n-100: #efebe8;
+  --n-200: #e4dfdb;
+  --n-300: #d3ccc7;
+  --n-500: #8f8885;
+  --n-600: #6b6466;
+  --n-800: #3a3435;
+  --n-900: #1e1a1b;
+
+  /* status (never the brand oxblood) */
+  --st-succeeded: #2f7d5b;
+  --st-succeeded-bg: #e6f2ec;
+  --st-running: #3e6a93;
+  --st-running-bg: #e8eff6;
+  --st-waiting: #a06c10;
+  --st-waiting-bg: #fbf1de;
+  --st-failed: #c23b3b;
+  --st-failed-bg: #fbe9e9;
+  --st-skipped: #8f8885;
+  --st-skipped-bg: #f1efed;
+  --st-pending: #b0a9a5;
+
+  /* roles */
+  --bg-page: var(--n-50);
+  --bg-surface: var(--n-0);
+  --bg-subtle: var(--n-100);
+  --bg-canvas: var(--n-50);
+  --grid-line: var(--steel-200);
+  --text: var(--n-900);
+  --text-muted: var(--n-600);
+  --text-faint: var(--n-500);
+  --border: var(--n-200);
+  --border-strong: var(--n-300);
+  --chrome-bg: var(--ox-900);
+  --chrome-text: #fdf7f8;
+  --chrome-muted: #d9b8bd;
+  --primary: var(--ox-900);
+  --primary-hover: var(--ox-800);
+  --primary-text: #ffffff;
+  --accent: var(--steel-500);
+  --accent-hover: var(--steel-300);
+  --accent-text: var(--ox-950);
+  --focus: var(--steel-700);
+  --danger: var(--st-failed);
+
+  /* shape */
+  --radius-sm: 8px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(30, 26, 27, 0.06);
+  --shadow-md: 0 4px 16px rgba(30, 26, 27, 0.08), 0 1px 3px rgba(30, 26, 27, 0.06);
+  --shadow-lg: 0 16px 40px rgba(30, 26, 27, 0.16);
+
+  /* spacing (4 px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* type */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 160ms;
+
+  --topbar-h: 52px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

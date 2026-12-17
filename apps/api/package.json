@@ -1,0 +1,26 @@
+{
+  "name": "@flowforge/api",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "dev:memory": "tsx src/dev-memory.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "^9.0.0",
+    "@flowforge/auth": "*",
+    "@flowforge/nodes": "*",
+    "@flowforge/platform": "*",
+    "@flowforge/runs": "*",
+    "@flowforge/runtime": "*",
+    "@flowforge/webhooks": "*",
+    "@flowforge/workflows": "*",
+    "fastify": "^5.0.0",
+    "mongodb": "^7.10.1",
+    "zod": "^4.6.7"
+  }
+}
