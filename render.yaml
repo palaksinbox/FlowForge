@@ -3,7 +3,7 @@
 # Full guide: docs/deployment.md
 services:
   - type: web
-    name: flowforge
+    name: Flowforge
     runtime: docker
     plan: free
     region: singapore          # pick the region closest to your users and to your Atlas cluster
