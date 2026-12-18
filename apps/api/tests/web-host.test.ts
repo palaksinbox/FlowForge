@@ -54,6 +54,16 @@ describe('single-service web hosting', () => {
     expect((await app.inject({ url: '/missing.png' })).statusCode).toBe(404);
   });
 
+  it('never serves files outside the web build, however the path is encoded', async () => {
+    const app = await singleService();
+    const outside = join(tmpdir(), 'ff-outside-secret.txt');
+    writeFileSync(outside, 'TOP-SECRET');
+    for (const url of ['/../ff-outside-secret.txt', '/%2e%2e/ff-outside-secret.txt', '/assets/..%2f..%2fff-outside-secret.txt', '/assets/%2e%2e%2f%2e%2e%2fff-outside-secret.txt', '//..//ff-outside-secret.txt']) {
+      const res = await app.inject({ url });
+      expect(res.body, url).not.toContain('TOP-SECRET');
+    }
+  });
+
   it('refuses to start without a built web app', async () => {
     const auth = buildAuthSlice({ users: memoryUserRepository(), hasher: bcryptHasher(4) }, { jwtSecret: 'x'.repeat(32), secureCookies: true });
     const workflows = buildWorkflowsSlice(memoryWorkflowRepository());

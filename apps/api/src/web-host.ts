@@ -17,9 +17,9 @@ export async function serveWebApp(app: FastifyInstance, distDir: string) {
     root: distDir,
     wildcard: false,
     cacheControl: false, // the plugin's default would overwrite the headers set below
-    setHeaders(res, path) {
+    setHeaders(reply, path) {
       const hashed = path.startsWith(join(distDir, 'assets'));
-      res.setHeader('cache-control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');
+      reply.header('cache-control', hashed ? 'public, max-age=31536000, immutable' : 'no-cache');
     },
   });
 

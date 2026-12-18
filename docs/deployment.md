@@ -176,6 +176,10 @@ Not done yet. Know these before inviting real users:
 | Symptom | Cause | Fix |
 |---|---|---|
 | Deploy fails its health check; logs show `MongoServerSelectionError` | Atlas doesn't allow Render's IPs, or the password in `MONGO_URL` is wrong | Step 4; check the connection string (URL-encode special characters in the password) |
+| Logs show `MongoServerSelectionError ... SSL alert number 80` | Atlas Network Access doesn't list Render's outbound IPs | Render → Connect → Outbound: add each range in Atlas → Network Access, then redeploy |
+| Logs show `bad auth` with `ScramSHA256` | Atlas knows the user, but the password in `MONGO_URL` is wrong | Reset the password (Autogenerate = letters and digits only) and replace the whole `<db_password>`, brackets included |
+| Logs show `bad auth` with `ScramSHA1` | Atlas doesn't know the username (typo, other project, or the user isn't deployed yet) | Copy the name from Atlas → Database Access; wait for the "deploying your changes" banner to clear |
+| Not sure whether `MONGO_URL` is right | — | Test it locally (your IP must be in Network Access): `read -rs MONGO_URL; docker run --rm --entrypoint mongosh mongo:7 "$MONGO_URL" --quiet --eval 'db.runCommand({ping:1}).ok'; unset MONGO_URL` prints `1` when it works |
 | Logs say `Invalid configuration ... JWT_SECRET` | Missing or shorter than 32 characters | Let Render generate it (`render.yaml` does) |
 | Sign-in works but you're signed out at once | Served over plain HTTP with `COOKIE_SECURE=true` | Use the `https://` URL |
 | `Requests from other sites are not allowed.` | The page and the API are on different origins | Serve both from one host (both shapes above already do) |
